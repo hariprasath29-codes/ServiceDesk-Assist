@@ -1,0 +1,228 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Ticket #{{ ticket.id }} | IT Help Desk Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="page-header">
+        <div>
+            <a href="{% url 'dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+            <div class="detail-title-row">
+                <h1 class="page-title">{{ ticket.title }}</h1>
+                <span class="ticket-id-lg">#{{ ticket.id }}</span>
+            </div>
+            <div class="badge-group mt-sm">
+                <span class="badge priority-{{ ticket.priority|lower }}">Priority: {{ ticket.priority }}</span>
+                <span class="badge status-{{ ticket.status|slugify }}">Status: {{ ticket.status }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visual Ticket Status Timeline -->
+    <section class="card timeline-card" aria-label="Ticket progress timeline">
+        <div class="timeline-steps">
+            <div class="timeline-step is-done">
+                <span class="timeline-dot">1</span>
+                <span class="timeline-label">Open</span>
+            </div>
+            <div class="timeline-line {% if ticket.assigned_to or ticket.status != 'Open' %}is-done{% endif %}"></div>
+
+            <div class="timeline-step {% if ticket.assigned_to or ticket.status != 'Open' %}is-done{% elif ticket.status == 'Open' %}is-current{% endif %}">
+                <span class="timeline-dot">2</span>
+                <span class="timeline-label">Assigned</span>
+            </div>
+            <div class="timeline-line {% if ticket.status == 'In Progress' or ticket.status == 'Resolved' %}is-done{% endif %}"></div>
+
+            <div class="timeline-step {% if ticket.status == 'Resolved' %}is-done{% elif ticket.status == 'In Progress' %}is-current{% endif %}">
+                <span class="timeline-dot">3</span>
+                <span class="timeline-label">In Progress</span>
+            </div>
+            <div class="timeline-line {% if ticket.status == 'Resolved' %}is-done{% endif %}"></div>
+
+            <div class="timeline-step {% if ticket.status == 'Resolved' %}is-done{% endif %}">
+                <span class="timeline-dot">4</span>
+                <span class="timeline-label">Resolved</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="detail-grid {% if not is_service_desk and not is_resolver %}detail-grid-single{% endif %}">
+        <!-- Main Column: Ticket Info + Comments -->
+        <div class="detail-main">
+            <article class="card">
+                <h2 class="card-heading">Ticket Information</h2>
+                <p class="ticket-full-description">{{ ticket.description }}</p>
+
+                {% if ticket.attachment %}
+                <div class="attachment-box">
+                    <div class="attachment-header">
+                        <strong>Attached File</strong>
+                        <a href="{{ ticket.attachment.url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open / Download</a>
+                    </div>
+                    {% if ticket.is_image_attachment %}
+                        <img src="{{ ticket.attachment.url }}" alt="Ticket attachment preview" class="attachment-preview">
+                    {% else %}
+                        <p class="muted-text">{{ ticket.attachment.name }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <dl class="meta-grid">
+                    <div>
+                        <dt>Created By</dt>
+                        <dd>{{ ticket.created_by.username }}</dd>
+                    </div>
+                    <div>
+                        <dt>Assigned To</dt>
+                        <dd>
+                            {% if ticket.assigned_to %}
+                                {{ ticket.assigned_to.username }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Created At</dt>
+                        <dd>{{ ticket.created_at|date:"M d, Y · g:i A" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Ticket ID</dt>
+                        <dd>#{{ ticket.id }}</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <!-- Comments Thread -->
+            <section class="card">
+                <h2 class="card-heading">
+                    Comment Thread <span class="comment-count">({{ comments|length }})</span>
+                </h2>
+
+                <div class="comments-list">
+                    {% for comment in comments %}
+                    <div class="comment-item {% if comment.author.is_staff %}comment-staff{% endif %}">
+                        <div class="comment-header">
+                            <div class="comment-author-group">
+                                <strong class="comment-author">{{ comment.author.username }}</strong>
+                                {% if comment.author.is_staff %}
+                                    <span class="role-badge role-staff">IT Staff</span>
+                                {% else %}
+                                    <span class="role-badge role-user">Employee</span>
+                                {% endif %}
+                            </div>
+                            <span class="comment-date">{{ comment.created_at|date:"M d, Y · g:i A" }}</span>
+                        </div>
+                        <p class="comment-message">{{ comment.message }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="muted-text">No comments yet. Add an update or question below.</p>
+                    {% endfor %}
+                </div>
+
+                <form method="post" action="{% url 'ticket_detail' ticket.id %}" class="comment-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_comment">
+
+                    <div class="form-group">
+                        <label for="comment-message">Add a Comment</label>
+                        <textarea
+                            id="comment-message"
+                            name="message"
+                            rows="3"
+                            placeholder="Write a reply or status update..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Post Comment</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Service Portal / Resolver Control Panel -->
+        {% if is_service_desk or is_resolver %}
+        <aside class="detail-sidebar">
+            <div class="card staff-panel">
+                {% if is_service_desk %}
+                    <h2 class="card-heading accent-heading">IT Admin Controls</h2>
+                    <p class="muted-text mb-md">Set ticket priority and assign it to a support technician.</p>
+                {% else %}
+                    <h2 class="card-heading accent-heading">Technician Controls</h2>
+                    <p class="muted-text mb-md">Pick up this ticket and update its resolution status.</p>
+                {% endif %}
+
+                {% if ticket.assigned_to != user %}
+                <form method="post" action="{% url 'ticket_detail' ticket.id %}" class="mb-md">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_self">
+                    <button type="submit" class="btn btn-outline btn-block">Assign Ticket to Me</button>
+                </form>
+                {% endif %}
+
+                <form
+                    method="post"
+                    action="{% url 'ticket_detail' ticket.id %}"
+                    id="staff-update-form"
+                    data-current-status="{{ ticket.status }}"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_ticket">
+
+                    {% if is_service_desk %}
+                    <div class="form-group">
+                        <label for="staff-priority">Priority</label>
+                        <select id="staff-priority" name="priority">
+                            {% for priority in priorities %}
+                                <option value="{{ priority }}" {% if ticket.priority == priority %}selected{% endif %}>
+                                    {{ priority }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="staff-assignee">Assign To</label>
+                        <select id="staff-assignee" name="assigned_to">
+                            <option value="unassigned" {% if not ticket.assigned_to %}selected{% endif %}>Unassigned</option>
+                            {% for member in assignable_users %}
+                                <option value="{{ member.id }}" {% if ticket.assigned_to_id == member.id %}selected{% endif %}>
+                                    {{ member.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if not is_service_desk %}
+                    <div class="form-group">
+                        <label for="staff-status">Status</label>
+                        <select id="staff-status" name="status">
+                            {% for status in statuses %}
+                                <option value="{{ status }}" {% if ticket.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if is_resolver and not is_service_desk %}
+                    <label class="checkbox-row">
+                        <input
+                            type="checkbox"
+                            name="assign_to_me"
+                            {% if ticket.assigned_to == user %}checked{% endif %}
+                        >
+                        <span>Assign to me ({{ user.username }})</span>
+                    </label>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+                </form>
+            </div>
+        </aside>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

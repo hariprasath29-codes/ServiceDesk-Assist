@@ -1,0 +1,82 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Create Ticket | IT Help Desk Portal{% endblock %}
+
+{% block content %}
+<div class="container container-narrow">
+    <section class="page-header">
+        <div>
+            <a href="{% url 'dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+            <h1 class="page-title">Create Support Ticket</h1>
+            <p class="page-subtitle">Describe the issue clearly so IT Support can help you faster.</p>
+        </div>
+    </section>
+
+    <div class="card">
+        <form method="post" action="{% url 'create_ticket' %}" enctype="multipart/form-data" class="ticket-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="ticket-title">Ticket Title</label>
+                <input
+                    id="ticket-title"
+                    name="title"
+                    type="text"
+                    maxlength="150"
+                    placeholder="e.g., Unable to connect to office VPN"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="ticket-description">Description</label>
+                    <span id="char-counter" class="char-counter">0 / {{ max_description_length }} characters</span>
+                </div>
+                <textarea
+                    id="ticket-description"
+                    name="description"
+                    rows="6"
+                    maxlength="{{ max_description_length }}"
+                    placeholder="Explain what happened, any error messages, and when it started..."
+                    data-maxlength="{{ max_description_length }}"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="ticket-attachment">Screenshot / Attachment <span class="label-note">(Optional · PNG, JPG, PDF, max 5 MB)</span></label>
+                <input
+                    id="ticket-attachment"
+                    name="attachment"
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp,.gif,.pdf"
+                    class="file-input"
+                >
+            </div>
+
+            {% if can_set_priority %}
+            <div class="form-group">
+                <label for="ticket-priority">Priority <span class="label-note">(Service Portal Only)</span></label>
+                <select id="ticket-priority" name="priority">
+                    {% for priority in priorities %}
+                        <option value="{{ priority }}" {% if priority == 'Medium' %}selected{% endif %}>
+                            {{ priority }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% else %}
+            <div class="info-note">
+                Priority is assigned by the IT Admin Portal team after your ticket is reviewed. New tickets start as <strong>Medium</strong> priority.
+            </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">Submit Ticket</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends 'tickets/base.html' %}
+{% load static %}
+
+{% block title %}{{ portal_name }} | IT Help Desk Portal{% endblock %}
+
+{% block content %}
+<div class="auth-split auth-theme-{{ portal_key }}">
+    <!-- Left Creative Brand & Live Preview Panel -->
+    <aside class="auth-showcase" aria-hidden="true">
+        <div class="showcase-grid-bg"></div>
+        <div class="showcase-orb showcase-orb-1"></div>
+        <div class="showcase-orb showcase-orb-2"></div>
+
+        <div class="showcase-inner">
+            <a href="{% url 'portal_hub' %}" class="showcase-brand">
+                <img src="{% static 'tickets/images/logo.svg' %}?v=5" alt="IT Help Desk Portal logo" class="brand-svg brand-svg-lg">
+                <span class="brand-wordmark">IT Help Desk <span class="brand-wordmark-sub">Portal</span></span>
+            </a>
+
+            <div class="showcase-hero">
+                {% if portal_key == 'service_desk' %}
+                    <span class="role-badge role-staff">IT Admin Portal</span>
+                    <h2 class="showcase-title">Triage faster.<br>Route with clarity.</h2>
+                    <p class="showcase-copy">
+                        One unified command center to monitor incoming requests, prioritize critical incidents, and assign technicians in seconds.
+                    </p>
+                {% elif portal_key == 'resolver' %}
+                    <span class="role-badge role-resolver">IT Support Technician</span>
+                    <h2 class="showcase-title">Pick up issues.<br>Ship resolutions.</h2>
+                    <p class="showcase-copy">
+                        A focused queue built for IT support technicians to claim unassigned tickets, collaborate with employees, and close incidents confidently.
+                    </p>
+                {% else %}
+                    <span class="role-badge role-user">Employee Self-Service</span>
+                    <h2 class="showcase-title">Fast IT support,<br>whenever you need it.</h2>
+                    <p class="showcase-copy">
+                        Report hardware, software, or access issues in seconds and follow every update live from a clean, distraction-free dashboard.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Floating Glassmorphic Ticket Preview Cards -->
+            <div class="showcase-visuals">
+                <div class="glass-card glass-status">
+                    <span class="pulse-dot"></span>
+                    <div>
+                        <strong>System Status: Operational</strong>
+                        <span class="glass-sub">99.98% uptime · Live queue synced</span>
+                    </div>
+                </div>
+
+                <div class="glass-card glass-ticket">
+                    <div class="glass-ticket-top">
+                        <span class="glass-id">INC-4082</span>
+                        {% if portal_key == 'service_desk' %}
+                            <span class="badge priority-high">High</span>
+                        {% elif portal_key == 'resolver' %}
+                            <span class="badge status-in-progress">In Progress</span>
+                        {% else %}
+                            <span class="badge status-resolved">Resolved</span>
+                        {% endif %}
+                    </div>
+                    <p class="glass-ticket-title">
+                        {% if portal_key == 'service_desk' %}
+                            Corporate VPN gateway latency spike
+                        {% elif portal_key == 'resolver' %}
+                            Outlook SSO token refresh loop
+                        {% else %}
+                            Laptop Wi-Fi certificate renewed
+                        {% endif %}
+                    </p>
+                    <div class="glass-progress-track">
+                        <div class="glass-progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="glass-metrics">
+                    <div class="glass-metric">
+                        <span class="glass-metric-value">12m</span>
+                        <span class="glass-metric-label">Avg. Response</span>
+                    </div>
+                    <div class="glass-metric">
+                        <span class="glass-metric-value">24/7</span>
+                        <span class="glass-metric-label">Portal Access</span>
+                    </div>
+                    <div class="glass-metric">
+                        <span class="glass-metric-value">3x</span>
+                        <span class="glass-metric-label">Role Portals</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="showcase-footer">
+                <span>Role-Based Security</span>
+                <span class="meta-dot">•</span>
+                <span>Smart Ticket Routing</span>
+                <span class="meta-dot">•</span>
+                <span>Live Status Tracking</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Auth Form Panel -->
+    <section class="auth-form-side">
+        <div class="auth-card auth-card-elevated">
+            <div class="auth-header">
+                <a href="{% url 'portal_hub' %}" class="back-link">&larr; All Portals</a>
+                <div class="mobile-auth-brand">
+                    <img src="{% static 'tickets/images/logo.svg' %}?v=5" alt="IT Help Desk Portal logo" class="brand-svg">
+                    <span class="brand-wordmark">IT Help Desk <span class="brand-wordmark-sub">Portal</span></span>
+                </div>
+                <h1 class="auth-title">{{ portal_name }}</h1>
+                <p class="auth-subtitle">{{ portal_subtitle }}</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button
+                    type="button"
+                    class="auth-tab {% if active_tab != 'signup' %}active{% endif %}"
+                    data-tab-target="login-panel"
+                    role="tab"
+                    aria-selected="{% if active_tab != 'signup' %}true{% else %}false{% endif %}"
+                >
+                    Login
+                </button>
+                <button
+                    type="button"
+                    class="auth-tab {% if active_tab == 'signup' %}active{% endif %}"
+                    data-tab-target="signup-panel"
+                    role="tab"
+                    aria-selected="{% if active_tab == 'signup' %}true{% else %}false{% endif %}"
+                >
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form
+                id="login-panel"
+                method="post"
+                action="{% url form_action %}"
+                class="auth-panel {% if active_tab != 'signup' %}active{% endif %}"
+            >
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login">
+
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input
+                        id="login-username"
+                        name="username"
+                        type="text"
+                        placeholder="Enter username or email"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="password-field">
+                        <input
+                            id="login-password"
+                            name="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="toggle-password" data-target="login-password" aria-label="Show password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-options-row">
+                    <label class="checkbox-inline">
+                        <input type="checkbox" name="remember_me">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="{% url 'password_reset' %}" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-portal-cta">
+                    Login to {{ portal_name }} &rarr;
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form
+                id="signup-panel"
+                method="post"
+                action="{% url form_action %}"
+                class="auth-panel {% if active_tab == 'signup' %}active{% endif %}"
+            >
+                {% csrf_token %}
+                <input type="hidden" name="action" value="signup">
+
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input
+                        id="signup-username"
+                        name="username"
+                        type="text"
+                        placeholder="Choose a username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-email">Email</label>
+                    <input
+                        id="signup-email"
+                        name="email"
+                        type="email"
+                        placeholder="you@company.com"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <div class="password-field">
+                        <input
+                            id="signup-password"
+                            name="password"
+                            type="password"
+                            placeholder="Create a password (min. 6 characters)"
+                            required
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="toggle-password" data-target="signup-password" aria-label="Show password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-confirm">Confirm Password</label>
+                    <div class="password-field">
+                        <input
+                            id="signup-confirm"
+                            name="confirm_password"
+                            type="password"
+                            placeholder="Re-enter your password"
+                            required
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="toggle-password" data-target="signup-confirm" aria-label="Show password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-portal-cta">
+                    Create {{ portal_name }} Account &rarr;
+                </button>
+            </form>
+
+            <div class="portal-switch">
+                <span>Switch portal:</span>
+                {% if portal_key != 'employee' %}
+                    <a href="{% url 'employee_login' %}" class="portal-pill">Employee</a>
+                {% endif %}
+                {% if portal_key != 'service_desk' %}
+                    <a href="{% url 'service_portal_login' %}" class="portal-pill">IT Admin</a>
+                {% endif %}
+                {% if portal_key != 'resolver' %}
+                    <a href="{% url 'resolver_login' %}" class="portal-pill">IT Technician</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

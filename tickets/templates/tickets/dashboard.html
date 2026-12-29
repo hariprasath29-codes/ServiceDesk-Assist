@@ -1,0 +1,213 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}{{ page_heading|default:"Dashboard" }} | IT Help Desk Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Upgraded Royal Black Liquid Glass Hero with Circular Resolution Ring -->
+    <section class="dash-hero dash-hero-{{ portal_mode }} dash-hero-pro">
+        <div class="dash-hero-main">
+            <div class="dash-hero-eyebrow">
+                {% if portal_mode == 'service_desk' %}
+                    <span class="role-badge role-staff">IT Admin Portal</span>
+                    {% if counts.unassigned %}
+                        <span class="hero-alert-pill">{{ counts.unassigned }} Unassigned</span>
+                    {% endif %}
+                {% elif portal_mode == 'resolver' %}
+                    <span class="role-badge role-resolver">IT Support Technician</span>
+                    <span class="hero-alert-pill hero-alert-sand">{{ counts.open }} Open in Queue</span>
+                {% else %}
+                    <span class="role-badge hub-badge-blue">Employee Self-Service</span>
+                {% endif %}
+            </div>
+
+            <h1 class="dash-hero-title">{{ page_heading|default:"IT Support Dashboard" }}</h1>
+            <p class="dash-hero-subtitle">{{ page_subtitle }}</p>
+
+            <div class="dash-hero-actions">
+                {% if portal_mode == 'employee' %}
+                    <a href="{% url 'create_ticket' %}" class="btn btn-primary dash-action-btn">+ Create New Ticket</a>
+                {% elif portal_mode == 'service_desk' %}
+                    <a href="{% url 'export_tickets_csv' %}" class="btn btn-primary dash-action-btn">&darr; Export CSV Report</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="dash-hero-ring-panel">
+            <div class="dash-ring-wrap">
+                <svg viewBox="0 0 120 120" class="dash-ring-svg" aria-hidden="true">
+                    <circle cx="60" cy="60" r="48" class="dash-ring-track"/>
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="48"
+                        class="dash-ring-fill"
+                        pathLength="100"
+                        stroke-dasharray="100"
+                        stroke-dashoffset="{{ counts.resolution_rate|default:0 }}"
+                        data-rate="{{ counts.resolution_rate|default:0 }}"
+                    />
+                </svg>
+                <div class="dash-ring-center">
+                    <strong>{{ counts.resolution_rate }}%</strong>
+                    <span>RESOLVED</span>
+                </div>
+            </div>
+            <div class="dash-ring-meta">
+                <strong>{{ counts.resolved }} / {{ counts.total }}</strong>
+                <span>tickets closed</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Asymmetric Bento KPI Stat Cards -->
+    <section class="stats-grid dash-stats dash-bento-stats" aria-label="Ticket statistics">
+        <button type="button" class="stat-card stat-interactive stat-tone-total stat-bento-dark" data-status-shortcut="All">
+            <div class="stat-top">
+                <span class="stat-label">Total Tickets</span>
+                <span class="stat-icon stat-icon-total" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                </span>
+            </div>
+            <span class="stat-value">{{ counts.total }}</span>
+            <span class="stat-hint">All visible requests</span>
+        </button>
+
+        <button type="button" class="stat-card stat-interactive stat-tone-open" data-status-shortcut="Open">
+            <div class="stat-top">
+                <span class="stat-label">Open</span>
+                <span class="stat-icon stat-icon-open" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+                </span>
+            </div>
+            <span class="stat-value stat-open">{{ counts.open }}</span>
+            <span class="stat-hint">Awaiting action</span>
+        </button>
+
+        <button type="button" class="stat-card stat-interactive stat-tone-progress" data-status-shortcut="In Progress">
+            <div class="stat-top">
+                <span class="stat-label">In Progress</span>
+                <span class="stat-icon stat-icon-progress" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </span>
+            </div>
+            <span class="stat-value stat-progress">{{ counts.in_progress }}</span>
+            <span class="stat-hint">Being worked on</span>
+        </button>
+
+        <button type="button" class="stat-card stat-interactive stat-tone-resolved" data-status-shortcut="Resolved">
+            <div class="stat-top">
+                <span class="stat-label">Resolved</span>
+                <span class="stat-icon stat-icon-resolved" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+            </div>
+            <span class="stat-value stat-resolved">{{ counts.resolved }}</span>
+            <span class="stat-hint">Completed fixes</span>
+        </button>
+    </section>
+
+    <!-- Cool Segmented Pill Filter Toolbar -->
+    <section class="filter-bar dash-filter-bar dash-toolbar">
+        <div class="filter-group filter-search">
+            <label for="filter-search">Quick Search</label>
+            <input
+                id="filter-search"
+                type="text"
+                placeholder="Search title, description, or #ID..."
+                autocomplete="off"
+            >
+        </div>
+
+        {% if portal_mode != 'employee' %}
+        <div class="filter-group">
+            <label for="filter-priority">Priority</label>
+            <select id="filter-priority">
+                <option value="All">All Priorities</option>
+                {% for priority in priorities %}
+                    <option value="{{ priority }}">{{ priority }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div class="filter-group">
+            <label for="filter-status">Status</label>
+            <select id="filter-status">
+                <option value="All">All Statuses</option>
+                {% for status in statuses %}
+                    <option value="{{ status }}">{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-meta">
+            <span>Showing <strong id="visible-count">{{ tickets|length }}</strong> / {{ tickets|length }}</span>
+            <button type="button" id="clear-filters-inline" class="btn-link hidden">Clear</button>
+        </div>
+    </section>
+
+    <!-- Upgraded Ticket Cards -->
+    <section id="ticket-list" class="ticket-grid">
+        {% for ticket in tickets %}
+        <article
+            class="ticket-card ticket-card-pro ticket-accent-{{ ticket.priority|lower }}"
+            data-priority="{{ ticket.priority }}"
+            data-status="{{ ticket.status }}"
+            data-search="#{{ ticket.id }} {{ ticket.title|lower }} {{ ticket.description|lower }} {{ ticket.created_by.username|lower }}"
+        >
+            <div class="ticket-card-top">
+                <span class="ticket-id-pill">#{{ ticket.id }}</span>
+                <div class="badge-group">
+                    <span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span>
+                    <span class="badge status-{{ ticket.status|slugify }}">{{ ticket.status }}</span>
+                </div>
+            </div>
+
+            <h2 class="ticket-title">
+                <a href="{% url 'ticket_detail' ticket.id %}">{{ ticket.title }}</a>
+            </h2>
+
+            <p class="ticket-excerpt">{{ ticket.description|truncatechars:140 }}</p>
+
+            <div class="ticket-card-footer">
+                <div class="ticket-people">
+                    <span class="avatar-chip" title="Created by {{ ticket.created_by.username }}">
+                        {{ ticket.created_by.username|slice:":1"|upper }}
+                    </span>
+                    <div class="ticket-meta">
+                        <span><strong>{{ ticket.created_by.username }}</strong></span>
+                        <span class="meta-dot">&bull;</span>
+                        {% if ticket.assigned_to %}
+                            <span class="assignee-text">Assigned: <strong>{{ ticket.assigned_to.username }}</strong></span>
+                        {% else %}
+                            <span class="unassigned-text">Unassigned</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="ticket-actions">
+                    <span class="ticket-date">{{ ticket.created_at|date:"M d" }}</span>
+                    <a href="{% url 'ticket_detail' ticket.id %}" class="btn btn-outline btn-sm ticket-view-btn">Open &rarr;</a>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+            <h2>No tickets yet</h2>
+            {% if portal_mode == 'employee' %}
+                <p>Submit your first IT support request to get started.</p>
+                <a href="{% url 'create_ticket' %}" class="btn btn-primary">+ Create Ticket</a>
+            {% else %}
+                <p>Your queue is completely clear right now.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+
+    <div id="no-filter-matches" class="empty-state hidden">
+        <h2>No matching tickets</h2>
+        <p>Try adjusting your search text, priority, or status filters.</p>
+        <button type="button" id="reset-filters" class="btn btn-outline btn-sm">Reset Filters</button>
+    </div>
+</div>
+{% endblock %}

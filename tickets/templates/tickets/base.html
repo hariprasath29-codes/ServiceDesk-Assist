@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IT Help Desk Portal{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'tickets/images/logo.svg' %}?v=6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tickets/css/style.css' %}?v=15">
+</head>
+
+<body>
+    {% if user.is_authenticated %}
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{% url user_dashboard_url %}" class="brand">
+                <img src="{% static 'tickets/images/logo.svg' %}?v=5" alt="IT Help Desk Portal logo" class="brand-svg">
+                <span class="brand-wordmark">IT Help Desk <span class="brand-wordmark-sub">Portal</span></span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="{% url user_dashboard_url %}"
+                    class="nav-link {% if 'dashboard' in request.resolver_match.url_name %}active{% endif %}">Dashboard</a>
+
+                {% if user_role == 'service_desk' %}
+                <a href="{% url 'resolver_dashboard' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'resolver_dashboard' %}active{% endif %}">Technician
+                    Queue</a>
+                {% endif %}
+
+                {% if user_role == 'employee' %}
+                <a href="{% url 'create_ticket' %}" class="btn btn-primary btn-sm">+ New Ticket</a>
+                {% endif %}
+
+                <div class="nav-user">
+                    <span class="user-name">{{ user.username }}</span>
+                    {% if user_role == 'service_desk' %}
+                    <span class="role-badge role-staff">IT Admin</span>
+                    {% elif user_role == 'resolver' %}
+                    <span class="role-badge role-resolver">IT Technician</span>
+                    {% else %}
+                    <span class="role-badge role-user">Employee</span>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">Log Out</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="main-content {% if not user.is_authenticated %}auth-layout{% endif %}">
+        {% if messages %}
+        <div class="container messages-wrap">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if user.is_authenticated %}
+    <!-- Floating Quick-Fix AI Chatbot Widget -->
+    <div class="chatbot-widget" id="chatbot-widget">
+        <button type="button" id="chatbot-toggle" class="chatbot-fab" aria-label="Open IT Quick-Fix Assistant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>IT Assistant</span>
+        </button>
+
+        <section id="chatbot-panel" class="chatbot-panel hidden" aria-label="IT Quick-Fix Assistant">
+            <div class="chatbot-header">
+                <div>
+                    <strong>IT Quick-Fix Bot</strong>
+                    <span class="chatbot-sub">Instant troubleshooting help</span>
+                </div>
+                <button type="button" id="chatbot-close" class="chatbot-close"
+                    aria-label="Close assistant">&times;</button>
+            </div>
+
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="chat-bubble chat-bot">
+                    Hi <strong>{{ user.username }}</strong>! Ask me about Wi-Fi, VPN, passwords, Outlook, printer
+                    issues, or a slow laptop.
+                </div>
+            </div>
+
+            <div class="chatbot-chips">
+                <button type="button" class="chat-chip" data-query="wifi">Wi-Fi issue</button>
+                <button type="button" class="chat-chip" data-query="vpn">VPN setup</button>
+                <button type="button" class="chat-chip" data-query="password">Password reset</button>
+                <button type="button" class="chat-chip" data-query="printer">Printer</button>
+            </div>
+
+            <form id="chatbot-form" class="chatbot-input-row">
+                <input id="chatbot-input" type="text" placeholder="Type your IT issue..." autocomplete="off">
+                <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
+
+            {% if user_role == 'employee' %}
+            <a href="{% url 'create_ticket' %}" class="chatbot-cta">Still stuck? Create a support ticket &rarr;</a>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+
+    <script src="{% static 'tickets/js/main.js' %}?v=4"></script>
+</body>
+
+</html>

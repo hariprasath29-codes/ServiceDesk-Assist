@@ -1,0 +1,346 @@
+{% extends 'tickets/base.html' %}
+{% load static %}
+
+{% block title %}IT Help Desk Portal | Enterprise Support Platform{% endblock %}
+
+{% block content %}
+<!-- 4-Second Cinema Split-Shutter Brand Intro (Runs Once on First Visit Only) -->
+<div id="site-intro-splash" class="intro-splash cinema-intro" aria-label="IT Help Desk Portal intro">
+    <script>
+        if (sessionStorage.getItem('hd_intro_seen') === '1') {
+            document.getElementById('site-intro-splash').style.display = 'none';
+        }
+    </script>
+    <div class="cinema-panel cinema-panel-top"></div>
+    <div class="cinema-panel cinema-panel-bottom"></div>
+
+    <div class="cinema-watermark" aria-hidden="true">IT</div>
+    <div class="cinema-beam" aria-hidden="true"></div>
+
+    <div id="splash-dock-group" class="cinema-center">
+        <div id="splash-brand-fly" class="cinema-lockup">
+            <img src="{% static 'tickets/images/logo.svg' %}?v=6" alt="IT Help Desk Portal logo" class="cinema-logo">
+            <div class="cinema-wordmark">
+                <h1 class="cinema-title">IT Help Desk <span>Portal</span></h1>
+                <p class="cinema-sub">Support Ticket System &bull; 3 Unified Workspaces</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cinema-rail" aria-hidden="true">
+        <div class="cinema-rail-fill"></div>
+    </div>
+</div>
+
+<div class="hub-scene intro-page">
+    <div class="container intro-container">
+        <!-- Fixed Liquid Glass Top Bar -->
+        <nav class="intro-nav intro-reveal" aria-label="Landing navigation">
+            <a href="{% url 'portal_hub' %}" class="auth-brand hub-brand">
+                <img src="{% static 'tickets/images/logo.svg' %}?v=6" alt="IT Help Desk Portal logo"
+                    class="brand-svg brand-svg-hero">
+                <span class="brand-wordmark brand-wordmark-lg">IT Help Desk <span
+                        class="brand-wordmark-sub">Portal</span></span>
+            </a>
+
+            <div class="intro-nav-links">
+                <a href="#portals" class="intro-nav-link">Portals</a>
+                <a href="#overview" class="intro-nav-link">Overview</a>
+                <a href="#features" class="intro-nav-link">Features</a>
+                <a href="#workflow" class="intro-nav-link">How It Works</a>
+                <span class="hub-status-pill">
+                    <span class="pulse-dot hub-pulse"></span>
+                    <span>All Systems Operational</span>
+                </span>
+            </div>
+        </nav>
+
+        <!-- 1. Choose Your Portal FIRST (Creative Editorial Bento Dock) -->
+        <section id="portals" class="launcher-section intro-reveal">
+            <div class="launcher-header">
+                <span class="intro-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Unified IT Access
+                </span>
+                <h1 class="launcher-title">
+                    Choose Your <span class="hub-title-accent">Portal.</span>
+                </h1>
+                <p class="launcher-subtitle">
+                    Select your dedicated workspace below to enter immediately.
+                </p>
+            </div>
+
+            <div class="launcher-grid" aria-label="Portal selection">
+                <!-- 01. Employee Portal -->
+                <a href="{% url 'employee_login' %}" class="launcher-tile launcher-light">
+                    <span class="launcher-watermark" aria-hidden="true">01</span>
+                    <div class="launcher-tile-top">
+                        <span class="launcher-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span class="launcher-role">Employee</span>
+                    </div>
+
+                    <h2 class="launcher-name">Employee Portal</h2>
+                    <p class="launcher-desc">Raise support requests, attach error screenshots, and track progress live.
+                    </p>
+
+                    <div class="launcher-chips">
+                        <span>Raise Tickets</span>
+                        <span>Attachments</span>
+                        <span>Quick-Fix Bot</span>
+                    </div>
+
+                    <div class="launcher-foot">
+                        <span class="launcher-action">Login / Sign Up</span>
+                        <span class="launcher-arrow" aria-hidden="true">&rarr;</span>
+                    </div>
+                </a>
+
+                <!-- 02. IT Admin Portal (Royal Black + Ferrari Red Spotlight) -->
+                <a href="{% url 'service_portal_login' %}" class="launcher-tile launcher-dark">
+                    <span class="launcher-watermark" aria-hidden="true">02</span>
+                    <div class="launcher-tile-top">
+                        <span class="launcher-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                <path d="M2 17l10 5 10-5"></path>
+                                <path d="M2 12l10 5 10-5"></path>
+                            </svg>
+                        </span>
+                        <span class="launcher-role">IT Admin</span>
+                    </div>
+
+                    <h2 class="launcher-name">IT Admin Portal</h2>
+                    <p class="launcher-desc">Central command center to triage tickets, set priority, and assign
+                        technicians.</p>
+
+                    <div class="launcher-chips">
+                        <span>All Tickets</span>
+                        <span>Priority</span>
+                        <span>CSV Export</span>
+                    </div>
+
+                    <div class="launcher-foot">
+                        <span class="launcher-action">Enter Command</span>
+                        <span class="launcher-arrow" aria-hidden="true">&rarr;</span>
+                    </div>
+                </a>
+
+                <!-- 03. IT Support Technician Portal -->
+                <a href="{% url 'resolver_login' %}" class="launcher-tile launcher-light">
+                    <span class="launcher-watermark" aria-hidden="true">03</span>
+                    <div class="launcher-tile-top">
+                        <span class="launcher-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+                                </path>
+                            </svg>
+                        </span>
+                        <span class="launcher-role">IT Technician</span>
+                    </div>
+
+                    <h2 class="launcher-name">IT Support Technician Portal</h2>
+                    <p class="launcher-desc">Focused queue to pick up unassigned issues, post updates, and close
+                        tickets.</p>
+
+                    <div class="launcher-chips">
+                        <span>Work Queue</span>
+                        <span>Status Control</span>
+                        <span>Comments</span>
+                    </div>
+
+                    <div class="launcher-foot">
+                        <span class="launcher-action">Open Queue</span>
+                        <span class="launcher-arrow" aria-hidden="true">&rarr;</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. Hero Intro + Layered Glass Stack -->
+        <section id="overview" class="intro-hero">
+            <div class="intro-hero-copy intro-reveal intro-delay-1">
+                <span class="intro-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Enterprise IT Service Management
+                </span>
+
+                <h2 class="intro-headline">
+                    Smart IT Support.<br>
+                    <span class="hub-title-accent">Zero Friction.</span>
+                </h2>
+
+                <p class="intro-lead">
+                    Welcome to the unified <strong>IT Help Desk Portal</strong> — connecting employees,
+                    IT admins, and support technicians in one fast, transparent workflow.
+                </p>
+
+                <div class="intro-stats">
+                    <div class="intro-stat">
+                        <strong>99.98%</strong>
+                        <span>System Uptime</span>
+                    </div>
+                    <div class="intro-stat-divider"></div>
+                    <div class="intro-stat">
+                        <strong>&lt; 15m</strong>
+                        <span>Avg. Response</span>
+                    </div>
+                    <div class="intro-stat-divider"></div>
+                    <div class="intro-stat">
+                        <strong>3 Portals</strong>
+                        <span>Role-Based Access</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creative Layered Liquid Glass Stack -->
+            <div class="intro-visual intro-reveal intro-delay-2" aria-hidden="true">
+                <div class="hero-stack">
+                    <div class="stack-card stack-ticket">
+                        <div class="stack-ticket-head">
+                            <span class="stack-id">#4082</span>
+                            <span class="stack-priority-dot">HIGH</span>
+                        </div>
+                        <strong>Corporate VPN drops every 15m</strong>
+                        <div class="stack-sla">
+                            <span>SLA Response</span>
+                            <strong>4m / 15m</strong>
+                        </div>
+                    </div>
+
+                    <div class="stack-card stack-gauge">
+                        <div class="gauge-wrap">
+                            <svg viewBox="0 0 120 120" class="gauge-svg">
+                                <circle cx="60" cy="60" r="48" class="gauge-track" />
+                                <circle cx="60" cy="60" r="48" class="gauge-fill" />
+                            </svg>
+                            <div class="gauge-center">
+                                <strong>98%</strong>
+                                <span>ON-TIME</span>
+                            </div>
+                        </div>
+                        <div class="gauge-meta">
+                            <h3>Real-Time SLA Health</h3>
+                            <p>Every ticket tracked from submission to verified closure.</p>
+                            <div class="gauge-route">
+                                <span>Employee</span>
+                                <em>&rarr;</em>
+                                <span>Admin</span>
+                                <em>&rarr;</em>
+                                <span class="gauge-route-active">Tech</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stack-card stack-chat">
+                        <div class="stack-chat-line stack-chat-user">Outlook keeps asking for SSO</div>
+                        <div class="stack-chat-line stack-chat-bot">
+                            <span class="stack-bot-dot"></span>
+                            Quick fix sent · Ticket routed
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Key Features Grid -->
+        <section id="features" class="intro-features-section">
+            <div class="portal-hub-header">
+                <span class="intro-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Platform Capabilities
+                </span>
+                <h2 class="hub-section-title">Everything you need to run IT support.</h2>
+                <p class="hub-subtitle">
+                    Clean, reliable tools designed for clarity, speed, and zero clutter.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <span class="feature-index">01</span>
+                    <h3>3 Role-Based Portals</h3>
+                    <p>Dedicated logins and permissions for Employees, IT Admins, and Support Technicians.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">02</span>
+                    <h3>Screenshot Attachments</h3>
+                    <p>Upload PNG, JPG, or PDF error proofs when raising a ticket with inline preview.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">03</span>
+                    <h3>Live Status Timeline</h3>
+                    <p>Visual 4-stage tracker from Open &rarr; Assigned &rarr; In Progress &rarr; Resolved on every
+                        ticket.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">04</span>
+                    <h3>Quick-Fix IT Assistant</h3>
+                    <p>Built-in floating chatbot answering common Wi-Fi, VPN, password, and printer issues.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">05</span>
+                    <h3>Live Search &amp; KPI Filters</h3>
+                    <p>Instant client-side filtering by search text, status, priority, and clickable stat cards.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">06</span>
+                    <h3>One-Click CSV Export</h3>
+                    <p>IT Admins can export the full organization ticket queue as a clean spreadsheet report.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 4. How It Works Strip -->
+        <section id="workflow" class="intro-workflow intro-reveal intro-delay-3">
+            <div class="workflow-item">
+                <span class="workflow-num">01</span>
+                <div>
+                    <h3>Submit</h3>
+                    <p>Employees log issues quickly with a clean form, character counter, and optional screenshot.</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <span class="workflow-num workflow-num-purple">02</span>
+                <div>
+                    <h3>Prioritize &amp; Assign</h3>
+                    <p>IT Admin Portal staff set priority levels and route tickets to the right technician.</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <span class="workflow-num">03</span>
+                <div>
+                    <h3>Resolve</h3>
+                    <p>Support technicians pick up work, post live updates, and close tickets with confirmation.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean Minimal Footer -->
+        <footer class="intro-footer">
+            <div class="intro-footer-brand">
+                <img src="{% static 'tickets/images/logo.svg' %}?v=6" alt="IT Help Desk Portal logo" class="brand-svg">
+                <span class="brand-wordmark">IT Help Desk <span class="brand-wordmark-sub">Portal</span></span>
+            </div>
+
+            <div class="hub-trust-pills">
+                <a href="{% url 'employee_login' %}">Employee</a>
+                <span class="meta-dot">&bull;</span>
+                <a href="{% url 'service_portal_login' %}">IT Admin</a>
+                <span class="meta-dot">&bull;</span>
+                <a href="{% url 'resolver_login' %}">IT Technician</a>
+                <span class="meta-dot">&bull;</span>
+                <a href="{% url 'password_reset' %}" class="hub-footer-link">Forgot password?</a>
+            </div>
+        </footer>
+    </div>
+</div>
+{% endblock %}
