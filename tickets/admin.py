@@ -4,7 +4,7 @@ from .models import Ticket, Comment
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'priority', 'status', 'created_by', 'assigned_to', 'created_at')
+    list_display = ('id', 'title', 'priority', 'status', 'created_by', 'assigned_to', 'assigned_at', 'resolved_at', 'created_at')
     list_filter = ('priority', 'status')
     search_fields = ('title', 'description', 'created_by__username')
 

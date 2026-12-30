@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
 from django.contrib import messages
 from django.db.models import Q
+from django.utils import timezone
 from .models import Ticket, Comment
 
 VALID_PRIORITIES = {choice[0] for choice in Ticket.PRIORITY_CHOICES}
@@ -25,6 +26,14 @@ def is_service_desk(user):
 
 def is_resolver(user):
     return user.groups.filter(name='Resolver').exists()
+
+
+def get_user_role(user):
+    if user.is_superuser or user.is_staff or any(g.name == 'ServiceDesk' for g in user.groups.all()):
+        return 'service_desk'
+    if any(g.name == 'Resolver' for g in user.groups.all()):
+        return 'resolver'
+    return 'employee'
 
 
 def get_role_dashboard_url(user):
@@ -291,7 +300,11 @@ def export_tickets_csv(request):
     response['Content-Disposition'] = 'attachment; filename="it_helpdesk_tickets.csv"'
 
     writer = csv.writer(response)
-    writer.writerow(['Ticket ID', 'Title', 'Priority', 'Status', 'Created By', 'Assigned To', 'Created At'])
+    writer.writerow([
+        'Ticket ID', 'Title', 'Priority', 'Status',
+        'Created By', 'Assigned To', 'Created At',
+        'Assigned At', 'Resolved At', 'Resolution Time',
+    ])
 
     tickets = Ticket.objects.select_related('created_by', 'assigned_to').all()
     for ticket in tickets:
@@ -303,6 +316,9 @@ def export_tickets_csv(request):
             ticket.created_by.username,
             ticket.assigned_to.username if ticket.assigned_to else 'Unassigned',
             ticket.created_at.strftime('%Y-%m-%d %H:%M'),
+            ticket.assigned_at.strftime('%Y-%m-%d %H:%M') if ticket.assigned_at else '',
+            ticket.resolved_at.strftime('%Y-%m-%d %H:%M') if ticket.resolved_at else '',
+            ticket.resolution_time_display or '',
         ])
 
     return response
@@ -406,9 +422,12 @@ def ticket_detail(request, ticket_id):
 
             if assigned_to_id == 'unassigned':
                 ticket.assigned_to = None
+                ticket.assigned_at = None
             elif assigned_to_id.isdigit():
                 assignee = User.objects.filter(id=int(assigned_to_id)).first()
                 if assignee is not None:
+                    if ticket.assigned_to_id != assignee.id or ticket.assigned_at is None:
+                        ticket.assigned_at = timezone.now()
                     ticket.assigned_to = assignee
 
             ticket.save()
@@ -418,14 +437,22 @@ def ticket_detail(request, ticket_id):
         elif action == 'update_ticket' and resolver_user:
             new_status = request.POST.get('status', ticket.status)
             if new_status in VALID_STATUSES:
+                if new_status == 'Resolved' and (ticket.status != 'Resolved' or ticket.resolved_at is None):
+                    ticket.resolved_at = timezone.now()
+                elif new_status != 'Resolved':
+                    ticket.resolved_at = None
                 ticket.status = new_status
             if request.POST.get('assign_to_me') == 'on':
+                if ticket.assigned_to_id != request.user.id or ticket.assigned_at is None:
+                    ticket.assigned_at = timezone.now()
                 ticket.assigned_to = request.user
             ticket.save()
             messages.success(request, 'Ticket status updated.')
             return redirect('ticket_detail', ticket_id=ticket.id)
 
         elif action == 'assign_self' and (staff_user or resolver_user):
+            if ticket.assigned_to_id != request.user.id or ticket.assigned_at is None:
+                ticket.assigned_at = timezone.now()
             ticket.assigned_to = request.user
             ticket.save()
             messages.success(request, f'Ticket #{ticket.id} assigned to you.')
@@ -436,7 +463,9 @@ def ticket_detail(request, ticket_id):
         Q(is_staff=True) | Q(groups__name__in=['Resolver', 'ServiceDesk'])
     ).distinct().order_by('username')
 
-    comments = ticket.comments.select_related('author').all()
+    comments = list(ticket.comments.select_related('author').prefetch_related('author__groups').all())
+    for comment in comments:
+        comment.author_role = get_user_role(comment.author)
 
     return render(request, 'tickets/ticket_detail.html', {
         'ticket': ticket,

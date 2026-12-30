@@ -1,14 +1,20 @@
+import os
 from pathlib import Path
 from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Change this to a strong secret key from an environment variable in production
-SECRET_KEY = 'django-insecure-change-me-before-production-deployment'
+# Set DJANGO_SECRET_KEY in production (e.g., in PythonAnywhere WSGI file)
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-change-me-before-production-deployment',
+)
 
-DEBUG = True
+# Set DJANGO_DEBUG=False in production
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.pythonanywhere.com']
+CSRF_TRUSTED_ORIGINS = ['https://*.pythonanywhere.com']
 
 INSTALLED_APPS = [
     'django.contrib.admin',

@@ -170,6 +170,18 @@
 
             <p class="ticket-excerpt">{{ ticket.description|truncatechars:140 }}</p>
 
+            {% if ticket.resolution_time_display %}
+            <div class="ticket-sla-row">
+                <span class="sla-pill {% if ticket.status == 'Resolved' %}sla-resolved{% else %}sla-running{% endif %}">
+                    {% if ticket.status == 'Resolved' %}
+                        Cleared in {{ ticket.resolution_time_display }}
+                    {% else %}
+                        Elapsed: {{ ticket.resolution_time_display }}
+                    {% endif %}
+                </span>
+            </div>
+            {% endif %}
+
             <div class="ticket-card-footer">
                 <div class="ticket-people">
                     <span class="avatar-chip" title="Created by {{ ticket.created_by.username }}">

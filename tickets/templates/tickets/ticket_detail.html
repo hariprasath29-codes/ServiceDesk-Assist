@@ -90,6 +90,32 @@
                         <dt>Ticket ID</dt>
                         <dd>#{{ ticket.id }}</dd>
                     </div>
+                    {% if ticket.assigned_at %}
+                    <div>
+                        <dt>Assigned At</dt>
+                        <dd>{{ ticket.assigned_at|date:"M d, Y · g:i A" }}</dd>
+                    </div>
+                    {% endif %}
+                    {% if ticket.status == 'Resolved' and ticket.resolved_at %}
+                    <div>
+                        <dt>Resolved At</dt>
+                        <dd>{{ ticket.resolved_at|date:"M d, Y · g:i A" }}</dd>
+                    </div>
+                    {% endif %}
+                    {% if ticket.resolution_time_display %}
+                    <div>
+                        <dt>{% if ticket.status == 'Resolved' %}Time to Clear{% else %}Time Elapsed{% endif %}</dt>
+                        <dd>
+                            <span class="sla-pill {% if ticket.status == 'Resolved' %}sla-resolved{% else %}sla-running{% endif %}">
+                                {% if ticket.status == 'Resolved' %}
+                                    Cleared in {{ ticket.resolution_time_display }}
+                                {% else %}
+                                    {{ ticket.resolution_time_display }} elapsed
+                                {% endif %}
+                            </span>
+                        </dd>
+                    </div>
+                    {% endif %}
                 </dl>
             </article>
 
@@ -101,12 +127,14 @@
 
                 <div class="comments-list">
                     {% for comment in comments %}
-                    <div class="comment-item {% if comment.author.is_staff %}comment-staff{% endif %}">
+                    <div class="comment-item {% if comment.author_role == 'service_desk' or comment.author_role == 'resolver' %}comment-staff{% endif %}">
                         <div class="comment-header">
                             <div class="comment-author-group">
                                 <strong class="comment-author">{{ comment.author.username }}</strong>
-                                {% if comment.author.is_staff %}
-                                    <span class="role-badge role-staff">IT Staff</span>
+                                {% if comment.author_role == 'service_desk' %}
+                                    <span class="role-badge role-staff">IT Admin</span>
+                                {% elif comment.author_role == 'resolver' %}
+                                    <span class="role-badge role-resolver">IT Technician</span>
                                 {% else %}
                                     <span class="role-badge role-user">Employee</span>
                                 {% endif %}
